@@ -97,17 +97,84 @@ fun TaskScreenContent(
             when {
                 uiState.isLoading -> {
                     // TODO Q5-1: Display a CircularProgressIndicator.
-                }
 
+                }
                 uiState.tasks.isEmpty() -> {
                     // TODO Q5-2: Display a helpful message that there are no tasks.
+                    @Composable
+                    fun ResultsContent(
+                        isLoading: Boolean,
+                        results: List<String>,
+                        error: String?
+                    ) {
+                    }
+                    when {
+                        isLoading -> CircularProgressIndicator()
+                        error != null -> Text("Could not load tasks: $error")
+                        results.isEmpty() -> Text("No tasks yet.")
+                        else -> LazyColumn {
+                            items(tasks) { task -> Text(task) }
+                        }
+                    }
                 }
 
                 else -> {
                     // TODO Q1-1: Display uiState.tasks in a LazyColumn.
                     // Reuse TaskItem for every row.
+                    data class TaskScreen(val id: Long, val title: String)
+                    @Composable
+                    fun TaskScreenContent(articles: List<Article>) {
+                        LazyColumn {
+                            items(
+                                items = articles,
+                                key = { article -> article.id }
+                            ) { article ->
+                                ListItem(
+                                    headlineContent = { Text(article.title) }
+                                )
+                            }
+                        }
+                    }
+
+                    TaskScreenContent(
+                        uiState = uiState,
+                        onAddTask = { title -> viewModel.addTask(title) },
+                        onTaskCompletionChange = { taskId, isCompleted ->
+                            viewModel.updateTaskCompletion(taskId, isCompleted)
+
+
+
+
                     // TODO Q2-2: Pass a callback that calls
                     // onTaskCompletionChange(task.id, newCompletionValue).
+
+                            @Composable
+                            fun QuantityPicker() {
+                                var quantity by remember { mutableIntStateOf(1) }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Button(onClick = { if (quantity > 1) quantity-- }) {
+                                        Text("-")
+                                    }
+                                    Text("$quantity", modifier = Modifier.padding(horizontal = 16.dp))
+                                    Button(onClick = { quantity++ }) {
+                                        Text("+")
+                                    }
+                                }
+                            }
+                            @Composable
+                            fun SearchField(query: String, onQueryChange: (String) -> Unit) {
+                                OutlinedTextField(
+                                    value = query,
+                                    onValueChange = onQueryChange,
+                                    label = { Text("Search products") },
+                                    singleLine = true
+                                )
+                            }
+
+
+
+
+
                 }
             }
         }
